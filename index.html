@@ -5953,46 +5953,6 @@ function setupTouchControls() {
   if (isTouch) {
     tcWrap.classList.remove('hidden');
   }
-window.addEventListener('load', () => {
-  const titleScreen = document.getElementById('title-screen');
-  if (titleScreen) titleScreen.classList.add('gp-art-active');
-
-  const headerLeft = document.querySelector('#title-screen .flex.items-center.gap-3');
-  if (headerLeft) {
-    if (!document.getElementById('gp-logo-img')) {
-      const logo = document.createElement('img');
-      logo.id = 'gp-logo-img';
-      logo.src = 'logo_gp_chicken.png';
-      logo.alt = 'GP Chicken 3D';
-      logo.className = 'gp-hero-logo';
-      logo.onerror = function () { this.style.display = 'none'; };
-      headerLeft.prepend(logo);
-    }
-    const oldSvg = headerLeft.querySelector('svg');
-    const oldTitle = headerLeft.querySelector('h1');
-    const oldBadge = headerLeft.querySelector('span');
-    if (oldSvg) oldSvg.style.display = 'none';
-    if (oldTitle) oldTitle.style.display = 'none';
-    if (oldBadge) oldBadge.style.display = 'none';
-  }
-
-  const stage = document.getElementById('game-stage');
-  if (stage && titleScreen && !document.getElementById('gp-capa-jogar')) {
-    titleScreen.classList.add('hidden');
-    const capa = document.createElement('div');
-    capa.id = 'gp-capa-jogar';
-    capa.className = 'absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 p-6';
-    capa.style.background = "url('fundo_menu.jpg') center/cover no-repeat";
-    capa.innerHTML = `
-      <img src="logo_gp_chicken.png" alt="GP Chicken 3D" style="max-height:220px;width:auto;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.55));" />
-      <button id="btn-capa-jogar" type="button" class="gp-start-art-btn" aria-label="Jogar agora"></button>
-    `;
-    stage.appendChild(capa);
-    document.getElementById('btn-capa-jogar').addEventListener('click', () => {
-      capa.remove();
-      titleScreen.classList.remove('hidden');
-      if (typeof handleResize === 'function') handleResize();
-    });
   }
 
   const trackMap = {
@@ -6078,6 +6038,47 @@ window.addEventListener('load', () => {
     sound.playRoosterHorn();
   });
 }
+window.addEventListener('load', () => {
+  const titleScreen = document.getElementById('title-screen');
+  if (titleScreen) titleScreen.classList.add('gp-art-active');
+
+  const headerLeft = document.querySelector('#title-screen .flex.items-center.gap-3');
+  if (headerLeft) {
+    if (!document.getElementById('gp-logo-img')) {
+      const logo = document.createElement('img');
+      logo.id = 'gp-logo-img';
+      logo.src = 'logo_gp_chicken.png';
+      logo.alt = 'GP Chicken 3D';
+      logo.className = 'gp-hero-logo';
+      logo.onerror = function () { this.style.display = 'none'; };
+      headerLeft.prepend(logo);
+    }
+    const oldSvg = headerLeft.querySelector('svg');
+    const oldTitle = headerLeft.querySelector('h1');
+    const oldBadge = headerLeft.querySelector('span');
+    if (oldSvg) oldSvg.style.display = 'none';
+    if (oldTitle) oldTitle.style.display = 'none';
+    if (oldBadge) oldBadge.style.display = 'none';
+  }
+
+  const stage = document.getElementById('game-stage');
+  if (stage && titleScreen && !document.getElementById('gp-capa-jogar')) {
+    titleScreen.classList.add('hidden');
+    const capa = document.createElement('div');
+    capa.id = 'gp-capa-jogar';
+    capa.className = 'absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 p-6';
+    capa.style.background = "url('fundo_menu.jpg') center/cover no-repeat";
+    capa.innerHTML = `
+      <img src="logo_gp_chicken.png" alt="GP Chicken 3D" style="max-height:220px;width:auto;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.55));" />
+      <button id="btn-capa-jogar" type="button" class="gp-start-art-btn" aria-label="Jogar agora"></button>
+    `;
+    stage.appendChild(capa);
+    document.getElementById('btn-capa-jogar').addEventListener('click', () => {
+      capa.remove();
+      titleScreen.classList.remove('hidden');
+      if (typeof handleResize === 'function') handleResize();
+    });
+
 </script>
 </body>
 </html>
