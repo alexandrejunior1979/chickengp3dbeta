@@ -70,8 +70,9 @@
       display: none !important;
     }
     .gp-hero-logo {
-      height: 76px;
+      height: 112px;
       width: auto;
+      max-width: 340px;
       object-fit: contain;
     }
     .gp-chicken-art-btn {
@@ -91,19 +92,22 @@
     .gp-chicken-pos-4 { background-position:  50% 100% !important; }
     .gp-chicken-pos-5 { background-position: 100% 100% !important; }
     .gp-track-art-btn {
-      border-radius: 16px;
+      min-height: 76px;
+      width: 100%;
+      border-radius: 14px;
       border: 3px solid #181411;
+      background-color: #2b2623 !important;
       background-image: url('pistas_e_modos.jpg') !important;
-      background-size: 308% 262% !important;
+      background-size: 300% 285% !important;
       background-repeat: no-repeat !important;
       cursor: pointer;
     }
-    .gp-track-pos-farm    { background-position:   2%  4% !important; }
-    .gp-track-pos-desert  { background-position:  50%  4% !important; }
-    .gp-track-pos-pirate  { background-position:  98%  4% !important; }
-    .gp-track-pos-city    { background-position:   2% 52% !important; }
-    .gp-track-pos-volcano { background-position:  50% 52% !important; }
-    .gp-track-pos-space   { background-position:  98% 52% !important; }
+    .gp-track-pos-farm    { background-position:   0%   0% !important; }
+    .gp-track-pos-desert  { background-position:  50%   0% !important; }
+    .gp-track-pos-pirate  { background-position: 100%   0% !important; }
+    .gp-track-pos-city    { background-position:   0%  52% !important; }
+    .gp-track-pos-volcano { background-position:  50%  52% !important; }
+    .gp-track-pos-space   { background-position: 100%  52% !important; }
     .gp-start-art-btn {
       width: 280px;
       height: 70px;
@@ -5949,6 +5953,83 @@ function setupTouchControls() {
   if (isTouch) {
     tcWrap.classList.remove('hidden');
   }
+window.addEventListener('load', () => {
+  const titleScreen = document.getElementById('title-screen');
+  if (titleScreen) titleScreen.classList.add('gp-art-active');
+
+  const headerLeft = document.querySelector('#title-screen .flex.items-center.gap-3');
+  if (headerLeft) {
+    if (!document.getElementById('gp-logo-img')) {
+      const logo = document.createElement('img');
+      logo.id = 'gp-logo-img';
+      logo.src = 'logo_gp_chicken.png';
+      logo.alt = 'GP Chicken 3D';
+      logo.className = 'gp-hero-logo';
+      logo.onerror = function () { this.style.display = 'none'; };
+      headerLeft.prepend(logo);
+    }
+    const oldSvg = headerLeft.querySelector('svg');
+    const oldTitle = headerLeft.querySelector('h1');
+    const oldBadge = headerLeft.querySelector('span');
+    if (oldSvg) oldSvg.style.display = 'none';
+    if (oldTitle) oldTitle.style.display = 'none';
+    if (oldBadge) oldBadge.style.display = 'none';
+  }
+
+  const stage = document.getElementById('game-stage');
+  if (stage && titleScreen && !document.getElementById('gp-capa-jogar')) {
+    titleScreen.classList.add('hidden');
+    const capa = document.createElement('div');
+    capa.id = 'gp-capa-jogar';
+    capa.className = 'absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 p-6';
+    capa.style.background = "url('fundo_menu.jpg') center/cover no-repeat";
+    capa.innerHTML = `
+      <img src="logo_gp_chicken.png" alt="GP Chicken 3D" style="max-height:220px;width:auto;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.55));" />
+      <button id="btn-capa-jogar" type="button" class="gp-start-art-btn" aria-label="Jogar agora"></button>
+    `;
+    stage.appendChild(capa);
+    document.getElementById('btn-capa-jogar').addEventListener('click', () => {
+      capa.remove();
+      titleScreen.classList.remove('hidden');
+      if (typeof handleResize === 'function') handleResize();
+    });
+  }
+
+  const trackMap = {
+    farm: 'gp-track-pos-farm',
+    city: 'gp-track-pos-city',
+    desert: 'gp-track-pos-desert',
+    volcano: 'gp-track-pos-volcano',
+    pirate: 'gp-track-pos-pirate',
+    space: 'gp-track-pos-space'
+  };
+  Object.entries(trackMap).forEach(([id, posClass]) => {
+    const btn = document.getElementById(`btn-track-${id}`);
+    if (!btn) return;
+    btn.innerHTML = '';
+    btn.className = `gp-track-art-btn ${posClass} ${selectedTrackId === id ? 'ring-4 ring-[#a13333]' : ''}`;
+  });
+
+  const startBtn = document.getElementById('btn-start-race');
+  if (startBtn) {
+    startBtn.textContent = '';
+    startBtn.className = 'gp-start-art-btn';
+  }
+
+  const rosterGrid = document.getElementById('roster-grid');
+  const pintarCartas = () => {
+    if (!rosterGrid) return;
+    rosterGrid.querySelectorAll('button').forEach((btn, idx) => {
+      const ch = CHICKEN_CHARACTERS[idx];
+      if (!ch) return;
+      btn.innerHTML = '';
+      btn.title = ch.name;
+      btn.className = `gp-chicken-art-btn gp-chicken-pos-${idx} ${ch.id === selectedCharId ? 'ring-4 ring-[#a13333]' : ''}`;
+    });
+  };
+  pintarCartas();
+  if (rosterGrid) new MutationObserver(pintarCartas).observe(rosterGrid, { childList: true, subtree: true });
+});
 
   const bindHoldKey = (elId, keyName) => {
     const el = document.getElementById(elId);
@@ -5997,57 +6078,6 @@ function setupTouchControls() {
     sound.playRoosterHorn();
   });
 }
-window.addEventListener('load', () => {
-  const titleScreen = document.getElementById('title-screen');
-  if (titleScreen) titleScreen.classList.add('gp-art-active');
-
-  const headerLeft = document.querySelector('#title-screen .flex.items-center.gap-3');
-  if (headerLeft && !document.getElementById('gp-logo-img')) {
-    const logo = document.createElement('img');
-    logo.id = 'gp-logo-img';
-    logo.src = 'logo_gp_chicken.png';
-    logo.alt = 'GP Chicken 3D';
-    logo.className = 'gp-hero-logo';
-    logo.onerror = function () { this.style.display = 'none'; };
-    headerLeft.prepend(logo);
-  }
-
-  const trackMap = {
-    farm: 'gp-track-pos-farm',
-    city: 'gp-track-pos-city',
-    desert: 'gp-track-pos-desert',
-    volcano: 'gp-track-pos-volcano',
-    pirate: 'gp-track-pos-pirate',
-    space: 'gp-track-pos-space'
-  };
-  Object.entries(trackMap).forEach(([id, posClass]) => {
-    const btn = document.getElementById(`btn-track-${id}`);
-    if (!btn) return;
-    btn.innerHTML = '';
-    btn.className = `gp-track-art-btn ${posClass} ${selectedTrackId === id ? 'ring-4 ring-[#a13333]' : ''}`;
-  });
-
-  const startBtn = document.getElementById('btn-start-race');
-  if (startBtn) {
-    startBtn.textContent = '';
-    startBtn.className = 'gp-start-art-btn';
-  }
-
-  const rosterGrid = document.getElementById('roster-grid');
-  const pintarCartas = () => {
-    if (!rosterGrid) return;
-    rosterGrid.querySelectorAll('button').forEach((btn, idx) => {
-      const ch = CHICKEN_CHARACTERS[idx];
-      if (!ch) return;
-      btn.innerHTML = '';
-      btn.title = ch.name;
-      btn.className = `gp-chicken-art-btn gp-chicken-pos-${idx} ${ch.id === selectedCharId ? 'ring-4 ring-[#a13333]' : ''}`;
-    });
-  };
-  pintarCartas();
-  if (rosterGrid) new MutationObserver(pintarCartas).observe(rosterGrid, { childList: true, subtree: true });
-});
-
 </script>
 </body>
 </html>
